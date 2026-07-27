@@ -49,8 +49,9 @@ const Checkout = () => {
         doc.setFontSize(11);
         doc.setTextColor('#444');
         doc.text('Premium books, curated for modern readers', left, y + 26);
-        doc.text('support@readerscorner.com | +91 98765 43210', left, y + 42);
-        doc.text('www.readerscorner.com', left, y + 58);
+        doc.text('support@readerscorner.com', left, y + 42);
+        doc.text('+91 98765 43210', left, y + 55);
+        doc.text('www.readerscorner.com', left, y + 70);
 
         doc.setDrawColor('#7a513c');
         doc.setLineWidth(1.2);

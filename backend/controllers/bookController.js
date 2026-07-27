@@ -2,7 +2,12 @@ const Book = require('../models/Book');
 
 const getBooks = async (req, res) => {
     try {
-        const books = await Book.find({});
+        const { category } = req.query;
+        let query = {};
+        if (category) {
+            query.category = category;
+        }
+        const books = await Book.find(query);
         res.json(books);
     } catch (error) {
         console.error(error);
@@ -12,18 +17,24 @@ const getBooks = async (req, res) => {
 
 const searchBooks = async (req, res) => {
     try {
-        const { keyword } = req.query;
+        const { keyword, category } = req.query;
 
-        if (!keyword) {
-            return res.status(400).json({ message: 'Please provide a search keyword' });
+        if (!keyword && !category) {
+            return res.status(400).json({ message: 'Please provide a search keyword or category' });
         }
 
-        const books = await Book.find({
-            $or: [
+        let query = {};
+        if (keyword) {
+            query.$or = [
                 { title: { $regex: keyword, $options: 'i' } },
                 { author: { $regex: keyword, $options: 'i' } }
-            ]
-        });
+            ];
+        }
+        if (category) {
+            query.category = category;
+        }
+
+        const books = await Book.find(query);
 
         res.json(books);
     } catch (error) {

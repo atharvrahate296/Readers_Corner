@@ -4,42 +4,62 @@ import BookCard from '../components/BookCard';
 
 const Catalogue = () => {
     const [books, setBooks] = useState([]);
+    const [allCategories, setAllCategories] = useState([]);
     const [searchKeyword, setSearchKeyword] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('');
 
+    // Fetch initial books to get all categories (and show all books)
     useEffect(() => {
-        fetchBooks();
+        const fetchInitialData = async () => {
+            try {
+                const { data } = await axios.get('http://localhost:5000/api/books');
+                setBooks(data);
+                // Extract unique categories
+                const categories = [...new Set(data.map(book => book.category).filter(Boolean))];
+                setAllCategories(categories);
+            } catch (error) {
+                console.error(error);
+            }
+        };
+        fetchInitialData();
     }, []);
 
-    const fetchBooks = async () => {
+    const fetchFilteredBooks = async (keyword, category) => {
         try {
-            const { data } = await axios.get('http://localhost:5000/api/books');
+            let url = 'http://localhost:5000/api/books';
+            if (keyword || category) {
+                url = 'http://localhost:5000/api/books/search?';
+                const params = new URLSearchParams();
+                if (keyword) params.append('keyword', keyword.trim());
+                if (category) params.append('category', category);
+                url += params.toString();
+            }
+            const { data } = await axios.get(url);
             setBooks(data);
         } catch (error) {
             console.error(error);
         }
     };
 
-    const handleSearch = async (e) => {
-        e.preventDefault();
-        if (!searchKeyword.trim()) {
-            return fetchBooks();
-        }
-
-        try {
-            const { data } = await axios.get(`http://localhost:5000/api/books/search?keyword=${encodeURIComponent(searchKeyword.trim())}`);
-            setBooks(data);
-        } catch (error) {
-            console.error(error);
-        }
+    const handleSearch = (e) => {
+        if(e) e.preventDefault();
+        fetchFilteredBooks(searchKeyword, selectedCategory);
     };
 
     const handleClear = () => {
         setSearchKeyword('');
-        fetchBooks();
+        setSelectedCategory('');
+        fetchFilteredBooks('', '');
+    };
+
+    const handleCategorySelect = (category) => {
+        const newCategory = selectedCategory === category ? '' : category;
+        setSelectedCategory(newCategory);
+        fetchFilteredBooks(searchKeyword, newCategory);
     };
 
     return (
-        <div className="page-section">
+        <div className="page-section catalogue-page">
             <div className="catalogue-header">
                 <h2>Catalogue</h2>
                 <span className="result-count">{books.length} books available</span>
@@ -57,13 +77,33 @@ const Catalogue = () => {
                 <button className="btn btn-secondary" type="button" onClick={handleClear}>Clear</button>
             </form>
 
+            {allCategories.length > 0 && (
+                <div className="category-bar">
+                    <button 
+                        className={`category-pill ${selectedCategory === '' ? 'active' : ''}`}
+                        onClick={() => handleCategorySelect('')}
+                    >
+                        All
+                    </button>
+                    {allCategories.map(cat => (
+                        <button 
+                            key={cat} 
+                            className={`category-pill ${selectedCategory === cat ? 'active' : ''}`}
+                            onClick={() => handleCategorySelect(cat)}
+                        >
+                            {cat}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <div className="book-grid">
                 {books.length > 0 ? (
                     books.map(book => (
                         <BookCard key={book._id || book.id} book={book} />
                     ))
                 ) : (
-                    <div className="empty-state">No books found for "{searchKeyword}".</div>
+                    <div className="empty-state">No books found matching your criteria.</div>
                 )}
             </div>
         </div>

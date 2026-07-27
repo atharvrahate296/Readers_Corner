@@ -30,7 +30,7 @@ const BookCard = ({ book }) => {
     };
 
     return (
-        <div className="book-card">
+        <div className={`book-card ${book.stock <= 0 ? 'out-of-stock' : ''}`}>
             <img src={book.image || 'https://via.placeholder.com/300x240?text=Book+Cover'} alt={book.title} className="book-image" />
             <div className="book-title">{book.title}</div>
             <div className="book-author">By {book.author}</div>

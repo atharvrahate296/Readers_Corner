@@ -15,6 +15,13 @@ const createOrder = async (req, res) => {
             return res.status(400).json({ message: 'Cart is empty' });
         }
 
+        // Check stock availability
+        for (const item of cartItems) {
+            if (item.book_id.stock < item.quantity) {
+                return res.status(400).json({ message: `Insufficient stock for book: ${item.book_id.title}` });
+            }
+        }
+
         // Calculate total amount and structure items
         let total_amount = 0;
         const orderItems = cartItems.map(item => {
@@ -42,6 +49,15 @@ const createOrder = async (req, res) => {
                 total_amount,
                 items: orderItems
             }], { session });
+
+            // Update book stock
+            for (const item of orderItems) {
+                await Book.findByIdAndUpdate(
+                    item.book_id,
+                    { $inc: { stock: -item.quantity } },
+                    { session }
+                );
+            }
 
             // Clear Cart
             await Cart.deleteMany({ user_id }, { session });
