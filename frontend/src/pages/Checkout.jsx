@@ -21,8 +21,8 @@ const Checkout = () => {
 
     const placeOrder = async () => {
         try {
-            const { data } = await axios.post('http://localhost:5000/api/orders');
-            const orderRes = await axios.get(`http://localhost:5000/api/orders/${data.order_id}`);
+            const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/api/orders`);
+            const orderRes = await axios.get(`${import.meta.env.VITE_API_URL}/api/orders/${data.order_id}`);
             setOrder(orderRes.data);
         } catch (err) {
             console.error(err);

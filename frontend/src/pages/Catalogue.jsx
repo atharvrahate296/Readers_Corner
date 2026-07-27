@@ -12,7 +12,7 @@ const Catalogue = () => {
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
-                const { data } = await axios.get('http://localhost:5000/api/books');
+                const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/api/books`);
                 setBooks(data);
                 // Extract unique categories
                 const categories = [...new Set(data.map(book => book.category).filter(Boolean))];
@@ -26,9 +26,9 @@ const Catalogue = () => {
 
     const fetchFilteredBooks = async (keyword, category) => {
         try {
-            let url = 'http://localhost:5000/api/books';
+            let url = `${import.meta.env.VITE_API_URL}/api/books`;
             if (keyword || category) {
-                url = 'http://localhost:5000/api/books/search?';
+                url = `${import.meta.env.VITE_API_URL}/api/books/search?`;
                 const params = new URLSearchParams();
                 if (keyword) params.append('keyword', keyword.trim());
                 if (category) params.append('category', category);

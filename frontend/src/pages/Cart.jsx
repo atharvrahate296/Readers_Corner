@@ -14,7 +14,7 @@ const Cart = () => {
     const fetchCart = async () => {
         setLoading(true);
         try {
-            const { data } = await axios.get('http://localhost:5000/api/cart');
+            const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/api/cart`);
             setCartItems(data);
         } catch (error) {
             console.error(error);
@@ -26,7 +26,7 @@ const Cart = () => {
     const updateQuantity = async (id, newQuantity) => {
         if (newQuantity < 1) return;
         try {
-            await axios.put(`http://localhost:5000/api/cart/${id}`, { quantity: newQuantity });
+            await axios.put(`${import.meta.env.VITE_API_URL}/api/cart/${id}`, { quantity: newQuantity });
             fetchCart();
         } catch (error) {
             console.error(error);
@@ -35,7 +35,7 @@ const Cart = () => {
 
     const removeItem = async (id) => {
         try {
-            await axios.delete(`http://localhost:5000/api/cart/${id}`);
+            await axios.delete(`${import.meta.env.VITE_API_URL}/api/cart/${id}`);
             fetchCart();
         } catch (error) {
             console.error(error);

@@ -8,7 +8,7 @@ const Home = () => {
     useEffect(() => {
         const fetchBooks = async () => {
             try {
-                const { data } = await axios.get('http://localhost:5000/api/books');
+                const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/api/books`);
                 // Get just a few books for featured
                 setFeaturedBooks(data.slice(0, 5));
             } catch (error) {

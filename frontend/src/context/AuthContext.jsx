@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
 
     const fetchCartCount = async () => {
         try {
-            const { data } = await axios.get('http://localhost:5000/api/cart');
+            const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/api/cart`);
             setCartCount(Array.isArray(data) ? data.length : 0);
         } catch (error) {
             console.error('Failed to fetch cart count', error);

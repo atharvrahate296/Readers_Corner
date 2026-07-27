@@ -13,7 +13,7 @@ const BookCard = ({ book }) => {
         }
 
         try {
-            await axios.post('http://localhost:5000/api/cart', {
+            await axios.post(`${import.meta.env.VITE_API_URL}/api/cart`, {
                 book_id: book._id,
                 quantity: 1
             });
